@@ -33,7 +33,7 @@ export const SheikhSidebar: React.FC = () => {
   const { user, signOut } = useAuth();
 
   return (
-    <aside className="hidden lg:flex flex-col w-64 bg-white dark:bg-[#122820] border-l border-[#E2DFD6] dark:border-[#24483B] min-h-screen fixed top-0 right-0 z-30 select-none">
+    <aside className="hidden lg:flex flex-col w-64 bg-white dark:bg-[#122820] border-l border-[#E2DFD6] dark:border-[#24483B] h-screen max-h-screen fixed top-0 right-0 z-30 select-none overflow-hidden">
       {/* Brand Header */}
       <div className="p-6 border-b border-[#E2DFD6] dark:border-[#24483B]">
         <Link href="/sheikh/dashboard" className="flex items-center gap-3">
@@ -66,7 +66,7 @@ export const SheikhSidebar: React.FC = () => {
       </div>
 
       {/* Navigation Links */}
-      <nav className="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto">
+      <nav className="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto min-h-0">
         {sheikhNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href || (item.href !== '/sheikh/dashboard' && pathname.startsWith(item.href));

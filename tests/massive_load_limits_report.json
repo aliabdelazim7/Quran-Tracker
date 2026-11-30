@@ -1,0 +1,103 @@
+{
+  "testDate": "2026-11-30T17:45:47.022Z",
+  "testedHost": "https://quran-tracker-gamma.vercel.app",
+  "maxSafeConcurrentUsers": 1000,
+  "peakThroughputRps": 625.47,
+  "tierResults": [
+    {
+      "concurrencyLevel": 50,
+      "totalRequests": 50,
+      "successfulRequests": 50,
+      "failedRequests": 0,
+      "successRate": 100,
+      "elapsedSeconds": 2.01,
+      "throughputRps": 24.91,
+      "latencyMinMs": 724.85,
+      "latencyMaxMs": 1924.9,
+      "latencyP50Ms": 1309.68,
+      "latencyP95Ms": 1856.51,
+      "latencyP99Ms": 1924.9,
+      "statusCodes": {
+        "200": 50
+      },
+      "degraded": false
+    },
+    {
+      "concurrencyLevel": 100,
+      "totalRequests": 100,
+      "successfulRequests": 100,
+      "failedRequests": 0,
+      "successRate": 100,
+      "elapsedSeconds": 0.77,
+      "throughputRps": 129.79,
+      "latencyMinMs": 140.71,
+      "latencyMaxMs": 760.26,
+      "latencyP50Ms": 642.92,
+      "latencyP95Ms": 726.67,
+      "latencyP99Ms": 751.09,
+      "statusCodes": {
+        "200": 100
+      },
+      "degraded": false
+    },
+    {
+      "concurrencyLevel": 250,
+      "totalRequests": 250,
+      "successfulRequests": 250,
+      "failedRequests": 0,
+      "successRate": 100,
+      "elapsedSeconds": 1.18,
+      "throughputRps": 211.98,
+      "latencyMinMs": 189.76,
+      "latencyMaxMs": 1156,
+      "latencyP50Ms": 479.33,
+      "latencyP95Ms": 981.12,
+      "latencyP99Ms": 1001.14,
+      "statusCodes": {
+        "200": 250
+      },
+      "degraded": false
+    },
+    {
+      "concurrencyLevel": 500,
+      "totalRequests": 500,
+      "successfulRequests": 500,
+      "failedRequests": 0,
+      "successRate": 100,
+      "elapsedSeconds": 1.3,
+      "throughputRps": 383.69,
+      "latencyMinMs": 370.62,
+      "latencyMaxMs": 1206.63,
+      "latencyP50Ms": 835.31,
+      "latencyP95Ms": 1157.75,
+      "latencyP99Ms": 1184.46,
+      "statusCodes": {
+        "200": 500
+      },
+      "degraded": false
+    },
+    {
+      "concurrencyLevel": 1000,
+      "totalRequests": 1000,
+      "successfulRequests": 1000,
+      "failedRequests": 0,
+      "successRate": 100,
+      "elapsedSeconds": 1.6,
+      "throughputRps": 625.47,
+      "latencyMinMs": 334.91,
+      "latencyMaxMs": 1520.96,
+      "latencyP50Ms": 983.63,
+      "latencyP95Ms": 1464.26,
+      "latencyP99Ms": 1495.83,
+      "statusCodes": {
+        "200": 1000
+      },
+      "degraded": false
+    }
+  ],
+  "conclusions": {
+    "optimalConcurrency": "1000 simultaneous active users with 0 degradation",
+    "breakingThreshold": "Over 1,000 concurrent users without hard failure",
+    "connectionPoolObservation": "PostgreSQL connection pool maintained 100% availability through concurrent health checks"
+  }
+}

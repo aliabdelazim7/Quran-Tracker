@@ -47,6 +47,11 @@ export const AppHeader: React.FC = () => {
     }
   };
 
+  const cleanFirstName = (user?.display_name || '')
+    .replace(/^(فضيلة\s+الشيخ|الشيخ|فضيلة|دكتور|أستاذ|الدكتور)\s+/i, '')
+    .trim()
+    .split(' ')[0] || (user?.role === 'sheikh' ? 'شيخنا' : 'صاحبي');
+
   return (
     <>
       <header className="sticky top-0 z-20 bg-white/80 dark:bg-[#11251E]/80 backdrop-blur-md border-b border-[#E6E4DC] dark:border-[#1F3B32] px-4 lg:px-8 py-3">
@@ -60,7 +65,7 @@ export const AppHeader: React.FC = () => {
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-sm sm:text-base font-bold text-[#145A45] dark:text-[#C7A75B]">
-                  السلام عليكم يا {user?.display_name?.split(' ')[0] || 'صاحبي'} ❤️
+                  السلام عليكم يا {cleanFirstName} ❤️
                 </span>
                 <span className="hidden sm:inline-block text-xs text-stone-400">|</span>
                 <span className="hidden sm:inline-block text-xs text-stone-500 dark:text-stone-400">

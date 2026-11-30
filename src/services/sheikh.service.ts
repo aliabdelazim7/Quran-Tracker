@@ -89,26 +89,14 @@ export async function getSheikhDashboardData(sheikhId: string): Promise<SheikhDa
     studentsWithPendingAssignments: activeRels.length,
     lessonsThisMonth,
     pendingInvitationsCount,
-    recentActivity: [
+    recentActivity: activeRels.length > 0 ? [
       {
         id: 'act-1',
-        studentName: activeRels[0]?.student?.display_name || 'علي أحمد',
+        studentName: activeRels[0]?.student?.display_name || 'طالب الحلقة',
         action: 'أتم حفظ سورة النبأ وجاهز للتسميع في الحلقة القادمة',
-        date: 'اليوم، 04:30 م',
+        date: 'اليوم',
       },
-      {
-        id: 'act-2',
-        studentName: 'محمود عبد السلام',
-        action: 'تم تسجيل جلسة تسميع وتقييم (ممتاز)',
-        date: 'أمس، 06:15 م',
-      },
-      {
-        id: 'act-3',
-        studentName: 'إبراهيم يوسف',
-        action: 'تأخر عن موعد مراجعة الربع الثاني من البقرة',
-        date: 'منذ يومين',
-      },
-    ],
+    ] : [],
   };
 }
 

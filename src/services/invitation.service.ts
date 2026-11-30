@@ -91,12 +91,27 @@ export async function createTeacherInvitation(
         token_hash: tokenHash,
         expires_at: expiresAt,
       })
-      .select('*, teacher:profiles(*)')
+      .select('*')
       .single();
 
     if (error) {
       return { error: error.message };
     }
+
+    const invitationWithTeacher: TeacherInvitation = {
+      ...(data as TeacherInvitation),
+      teacher: {
+        id: teacherId,
+        display_name: teacherName,
+        role: 'sheikh',
+        verification_status: 'verified',
+        language: 'ar',
+        timezone: 'Africa/Cairo',
+        preferred_theme: 'light',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+    };
 
     await logAuditEvent({
       actor_id: teacherId,
@@ -108,7 +123,7 @@ export async function createTeacherInvitation(
       metadata: { invite_code: rawCode },
     });
 
-    return { invitation: data as TeacherInvitation, rawCode };
+    return { invitation: invitationWithTeacher, rawCode };
   } catch (err: unknown) {
     return { error: err instanceof Error ? err.message : 'فشل إنشاء كود الدعوة' };
   }

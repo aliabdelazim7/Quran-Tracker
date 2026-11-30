@@ -55,7 +55,7 @@ export default function SheikhDashboardPage() {
                 <span>حلقة فضيلة الشيخ القرآنية</span>
               </span>
               <h1 className="text-xl sm:text-2xl font-black">
-                السلام عليكم ورحمة الله، فضيلة الشيخ {user?.display_name?.split(' ')[0] || ''} 🌸
+                السلام عليكم ورحمة الله، فضيلة الشيخ {(user?.display_name || '').replace(/^(فضيلة\s+الشيخ|الشيخ|فضيلة|دكتور|أستاذ|الدكتور)\s+/i, '').trim().split(' ')[0] || ''} 🌸
               </h1>
               <p className="text-xs sm:text-sm text-stone-200 max-w-xl leading-relaxed">
                 قال رسول الله ﷺ: &ldquo;خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ&rdquo;. مرحباً بك في متابعة
@@ -306,22 +306,28 @@ export default function SheikhDashboardPage() {
             </h2>
 
             <div className="space-y-3">
-              {data?.recentActivity.map((act) => (
-                <div
-                  key={act.id}
-                  className="p-3 rounded-xl bg-[#F8F7F2] dark:bg-[#0E201A] border border-[#E2DFD6] dark:border-[#24483B] text-xs space-y-1"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#145A45] dark:text-[#E0C37B]">
-                      {act.studentName}
-                    </span>
-                    <span className="text-[10px] text-stone-400">{act.date}</span>
+              {data?.recentActivity && data.recentActivity.length > 0 ? (
+                data.recentActivity.map((act) => (
+                  <div
+                    key={act.id}
+                    className="p-3 rounded-xl bg-[#F8F7F2] dark:bg-[#0E201A] border border-[#E2DFD6] dark:border-[#24483B] text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[#145A45] dark:text-[#E0C37B]">
+                        {act.studentName}
+                      </span>
+                      <span className="text-[10px] text-stone-400">{act.date}</span>
+                    </div>
+                    <p className="text-stone-700 dark:text-stone-300 text-[11px] leading-relaxed">
+                      {act.action}
+                    </p>
                   </div>
-                  <p className="text-stone-700 dark:text-stone-300 text-[11px] leading-relaxed">
-                    {act.action}
-                  </p>
+                ))
+              ) : (
+                <div className="text-center py-6 text-xs text-stone-500 dark:text-stone-400">
+                  لا توجد أنشطة أو جلسات مسجلة بعد. عند رصد جلسات التسميع ستظهر هنا تلقائياً.
                 </div>
-              ))}
+              )}
             </div>
           </div>
         </div>
