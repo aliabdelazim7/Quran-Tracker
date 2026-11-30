@@ -16,6 +16,7 @@ import {
   ArrowUpRight,
   ShieldCheck,
   Plus,
+  Zap,
 } from 'lucide-react';
 import { getSheikhDashboardData, SheikhDashboardData } from '@/services/sheikh.service';
 import { getTeacherRelationships } from '@/services/relationship.service';
@@ -71,6 +72,38 @@ export default function SheikhDashboardPage() {
             </div>
           </div>
         </div>
+
+        {/* Live Halaqa 1-Tap Queue Hero Action */}
+        <Link
+          href="/sheikh/halaqa"
+          className="p-5 sm:p-6 rounded-3xl bg-gradient-to-l from-amber-600 via-amber-500 to-[#145A45] text-white shadow-md hover:shadow-lg hover:scale-[1.005] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center font-bold text-xl text-white shrink-0 group-hover:scale-110 transition-transform">
+              <Zap className="w-6 h-6 text-[#E0C37B]" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/20 text-[#E0C37B] uppercase tracking-wide">
+                  وضع الحلقة السريعة ⚡
+                </span>
+                <span className="text-xs text-amber-100 font-semibold">توفير 90% من وقت الرصد</span>
+              </div>
+              <h2 className="text-base sm:text-lg font-black mt-0.5">
+                بدء طابور التسميع الحي المباشر (1-Tap Fast Halaqa)
+              </h2>
+              <p className="text-xs text-stone-100 max-w-xl">
+                افتح منصة الحلقة: استمع لتلميذك، انقر [ممتاز - إجازة وتالي] لترحيل الورد القادم تلقائياً
+                والانتقال للطالب التالي في ثوانٍ.
+              </p>
+            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-[#145A45] font-black text-xs shrink-0 shadow-xs group-hover:bg-[#E0C37B] group-hover:text-stone-950 transition-colors">
+            <span>دخول الحلقة الآن</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </div>
+        </Link>
 
         {/* Quick Actions Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

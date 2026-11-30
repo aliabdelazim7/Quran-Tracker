@@ -10,13 +10,14 @@ export function proxy(request: NextRequest) {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('X-DNS-Prefetch-Control', 'on');
 
-  // Cache-Control protection on sensitive routes
+  // Cache-Control protection on sensitive routes (preserving edge caching for /api/quran)
   const pathname = request.nextUrl.pathname;
   if (
     pathname.startsWith('/student') ||
     pathname.startsWith('/sheikh') ||
-    pathname.startsWith('/api') ||
-    pathname.startsWith('/login')
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/register') ||
+    (pathname.startsWith('/api') && !pathname.startsWith('/api/quran'))
   ) {
     response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   }

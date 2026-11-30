@@ -945,6 +945,17 @@ export const QuranAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return revisionSessions.filter((r) => r.next_review_date && r.next_review_date < todayStr);
   }, [revisionSessions, todayStr]);
 
+  // Memoized Set of memorized & mastered Ayahs for O(1) membership lookups
+  const memorizedAyahSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of progressList) {
+      if (p.memorization_status === 'mastered' || p.memorization_status === 'recited') {
+        set.add(`${p.surah_number}:${p.ayah_number}`);
+      }
+    }
+    return set;
+  }, [progressList]);
+
   // Global Canonical Progress & Stats
   const stats = useMemo(() => {
     let memorizedAyahs = 0;
@@ -986,17 +997,16 @@ export const QuranAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     }
 
-    // Calculate completed Juz
+    // Calculate completed Juz in O(6236) instead of O(38.8M) linear scans
     let completedJuzCount = 0;
     for (const j of JUZS) {
       const keys = getAyahKeysForRange(j.startSurah, j.startAyah, j.endSurah, j.endAyah);
-      const memorizedInJuz = keys.filter((k) => {
-        const [sStr, aStr] = k.split(':');
-        const s = parseInt(sStr, 10);
-        const a = parseInt(aStr, 10);
-        const p = progressList.find((item) => item.surah_number === s && item.ayah_number === a);
-        return p && (p.memorization_status === 'mastered' || p.memorization_status === 'recited');
-      }).length;
+      let memorizedInJuz = 0;
+      for (const k of keys) {
+        if (memorizedAyahSet.has(k)) {
+          memorizedInJuz++;
+        }
+      }
       if (memorizedInJuz >= keys.length && keys.length > 0) {
         completedJuzCount++;
       }
@@ -1027,7 +1037,7 @@ export const QuranAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       totalReadingMinutes,
       activeDaysCount: Math.max(1, activeDates.size)
     };
-  }, [progressList, lessons, revisionSessions, readingSessions]);
+  }, [progressList, lessons, revisionSessions, readingSessions, memorizedAyahSet]);
 
   const getSurahMemorizedCount = (surahNumber: number) => {
     return progressList.filter(
@@ -1065,11 +1075,7 @@ export const QuranAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     let memorizedCount = 0;
 
     for (const k of keys) {
-      const [sStr, aStr] = k.split(':');
-      const s = parseInt(sStr, 10);
-      const a = parseInt(aStr, 10);
-      const p = progressList.find((item) => item.surah_number === s && item.ayah_number === a);
-      if (p && (p.memorization_status === 'mastered' || p.memorization_status === 'recited')) {
+      if (memorizedAyahSet.has(k)) {
         memorizedCount++;
       }
     }

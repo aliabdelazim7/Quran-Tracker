@@ -14,11 +14,13 @@ import {
   GraduationCap,
   ShieldCheck,
   Award,
+  Zap,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 export const sheikhNavItems = [
   { href: '/sheikh/dashboard', label: 'لوحة الحلقة', icon: LayoutDashboard },
+  { href: '/sheikh/halaqa', label: 'طابور الحلقة السريع ⚡', icon: Zap },
   { href: '/sheikh/students', label: 'إدارة الطلاب والتسميع', icon: Users },
   { href: '/sheikh/invitations', label: 'رموز دعوة الطلاب', icon: UserPlus },
   { href: '/sheikh/statistics', label: 'إحصائيات الحلقة', icon: BarChart3 },

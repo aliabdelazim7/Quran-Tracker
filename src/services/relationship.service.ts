@@ -7,7 +7,8 @@ const RELATIONSHIPS_STORAGE_KEY = 'rehlaty_teacher_student_relationships';
 
 export async function getStudentRelationships(studentId: string): Promise<TeacherStudentRelationship[]> {
   try {
-    if (!isSupabaseConfigured()) {
+    const isDemo = !isSupabaseConfigured() || studentId.startsWith('demo-') || studentId.startsWith('student-');
+    if (isDemo) {
       if (typeof window === 'undefined') return [];
       const stored = localStorage.getItem(RELATIONSHIPS_STORAGE_KEY);
       if (!stored) return [];
@@ -29,44 +30,66 @@ export async function getStudentRelationships(studentId: string): Promise<Teache
 
 export async function getTeacherRelationships(teacherId: string): Promise<TeacherStudentRelationship[]> {
   try {
-    if (!isSupabaseConfigured()) {
+    const isDemo = !isSupabaseConfigured() || teacherId.startsWith('demo-');
+    if (isDemo) {
       if (typeof window === 'undefined') return [];
       const stored = localStorage.getItem(RELATIONSHIPS_STORAGE_KEY);
-      if (!stored) {
-        // Mock default demo student connected to sheikh if testing demo
-        const defaultRel: TeacherStudentRelationship = {
-          id: 'rel-demo-1',
-          teacher_id: teacherId,
-          student_id: 'demo-student-1',
-          status: 'active',
-          connected_at: new Date(Date.now() - 14 * 86400000).toISOString(),
-          accepted_at: new Date(Date.now() - 14 * 86400000).toISOString(),
-          student: {
-            id: 'demo-student-1',
-            display_name: 'علي أحمد عبد الرحيم',
-            role: 'student',
-            verification_status: 'unverified',
-            language: 'ar',
-            timezone: 'Africa/Cairo',
-            preferred_theme: 'light',
-            created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-          permissions: {
-            id: 'perm-demo-1',
-            relationship_id: 'rel-demo-1',
-            ...DEFAULT_RELATIONSHIP_PERMISSIONS,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
+      // Mock default demo students connected to sheikh for smooth demo & offline testing
+      const demoStudentsList = [
+        { id: 'demo-student-1', name: 'أحمد محمد' },
+        { id: 'demo-student-2', name: 'عمر علي' },
+        { id: 'demo-student-3', name: 'يوسف إبراهيم' },
+      ];
+
+      const defaultRels: TeacherStudentRelationship[] = demoStudentsList.map((st, idx) => ({
+        id: `rel-demo-${idx + 1}`,
+        teacher_id: teacherId,
+        student_id: st.id,
+        status: 'active',
+        connected_at: new Date(Date.now() - 14 * 86400000).toISOString(),
+        accepted_at: new Date(Date.now() - 14 * 86400000).toISOString(),
+        student: {
+          id: st.id,
+          display_name: st.name,
+          role: 'student',
+          verification_status: 'unverified',
+          language: 'ar',
+          timezone: 'Africa/Cairo',
+          preferred_theme: 'light',
+          created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        teacher: {
+          id: teacherId,
+          display_name: 'فضيلة الشيخ المشرف',
+          role: 'sheikh',
+          verification_status: 'verified',
+          language: 'ar',
+          timezone: 'Africa/Cairo',
+          preferred_theme: 'light',
+          created_at: new Date(Date.now() - 60 * 86400000).toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        permissions: {
+          id: `perm-demo-${idx + 1}`,
+          relationship_id: `rel-demo-${idx + 1}`,
+          ...DEFAULT_RELATIONSHIP_PERMISSIONS,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
-        };
-        localStorage.setItem(RELATIONSHIPS_STORAGE_KEY, JSON.stringify([defaultRel]));
-        return [defaultRel];
+        },
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }));
+
+      if (!stored) {
+        localStorage.setItem(RELATIONSHIPS_STORAGE_KEY, JSON.stringify(defaultRels));
+        return defaultRels;
       }
       const list: TeacherStudentRelationship[] = JSON.parse(stored);
-      return list.filter((r) => r.teacher_id === teacherId);
+      const existingStudentIds = new Set(list.map((r) => r.student_id));
+      const missingRels = defaultRels.filter((r) => !existingStudentIds.has(r.student_id));
+      const combined = [...list, ...missingRels];
+      return combined.filter((r) => r.teacher_id === teacherId);
     }
 
     const supabase = createClient();
@@ -92,14 +115,17 @@ export async function updateRelationshipPermissions(
       if (stored) {
         const list: TeacherStudentRelationship[] = JSON.parse(stored);
         const idx = list.findIndex((r) => r.id === relationshipId && r.student_id === studentId);
-        if (idx !== -1) {
-          list[idx].permissions = {
-            ...list[idx].permissions,
-            ...permissions,
-            updated_at: new Date().toISOString(),
-          } as RelationshipPermissions;
-          localStorage.setItem(RELATIONSHIPS_STORAGE_KEY, JSON.stringify(list));
+        if (idx === -1) {
+          return { success: false, error: 'غير مصرح بتعديل صلاحيات هذا الربط.' };
         }
+        list[idx].permissions = {
+          ...list[idx].permissions,
+          ...permissions,
+          updated_at: new Date().toISOString(),
+        } as RelationshipPermissions;
+        localStorage.setItem(RELATIONSHIPS_STORAGE_KEY, JSON.stringify(list));
+      } else {
+        return { success: false, error: 'غير مصرح بتعديل صلاحيات هذا الربط.' };
       }
 
       await logAuditEvent({
@@ -116,6 +142,19 @@ export async function updateRelationshipPermissions(
     }
 
     const supabase = createClient();
+
+    // Enforce verified student ownership check on the relationship before modifying permissions
+    const { data: rel, error: relErr } = await supabase
+      .from('teacher_student_relationships')
+      .select('id, student_id')
+      .eq('id', relationshipId)
+      .eq('student_id', studentId)
+      .maybeSingle();
+
+    if (relErr || !rel) {
+      return { success: false, error: 'غير مصرح بتعديل صلاحيات هذا الربط.' };
+    }
+
     const { error } = await supabase
       .from('relationship_permissions')
       .update({

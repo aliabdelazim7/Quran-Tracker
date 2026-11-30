@@ -9,6 +9,10 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: "https://ycdaunpbtwxofbnakeek.supabase.co"
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-ci-anon-key-placeholder"
+      NEXT_PUBLIC_APP_NAME: "رحلتي مع القرآن"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,6 +25,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify SQL migrations idempotency and syntax
+        run: npm run verify:migrations
 
       - name: Run unit & integration tests
         run: npm test

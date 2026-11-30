@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { useQuranApp } from '@/context/QuranAppContext';
 import { getStudentRelationships } from '@/services/relationship.service';
 import { TeacherStudentRelationship } from '@/types/database';
+import { formatQuranRange } from '@/data/quranData';
 import {
   GraduationCap,
   ShieldCheck,
@@ -15,8 +17,19 @@ import {
   Link as LinkIcon,
 } from 'lucide-react';
 
+const evaluationLabels: Record<string, string> = {
+  excellent: 'ممتاز ⭐',
+  very_good: 'جيد جداً',
+  good: 'جيد',
+  acceptable: 'مقبول',
+  needs_improvement: 'يحتاج تحسين',
+  needs_repetition: 'بحاجة لإعادة',
+  repeat_required: 'بحاجة لإعادة وتثبيت',
+};
+
 export const TeacherStatusCard: React.FC = () => {
   const { user } = useAuth();
+  const { lessons, currentAssignment, assignments } = useQuranApp();
   const [relationships, setRelationships] = useState<TeacherStudentRelationship[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -37,6 +50,10 @@ export const TeacherStatusCard: React.FC = () => {
 
   if (activeRel) {
     const teacher = activeRel.teacher;
+    const latestLesson = lessons[0];
+    const latestPassage = latestLesson?.passages?.[0];
+    const activeTask = currentAssignment || assignments.find((a) => a.status === 'in_progress' || a.status === 'ready_for_recitation');
+
     return (
       <div className="p-6 rounded-3xl bg-gradient-to-l from-emerald-50 to-teal-50 dark:from-[#152F26] dark:to-[#122820] border border-emerald-200 dark:border-[#24483B] shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -74,18 +91,34 @@ export const TeacherStatusCard: React.FC = () => {
             <span className="text-stone-500 dark:text-stone-400 block font-semibold mb-0.5">
               آخر تقييم في الحلقة:
             </span>
-            <span className="font-bold text-emerald-700 dark:text-emerald-300">
-              ممتاز ⭐ (سورة النبأ: 1 - 20)
-            </span>
+            {latestPassage ? (
+              <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                {evaluationLabels[latestPassage.evaluation] || latestPassage.evaluation} ({formatQuranRange(latestPassage.start_surah, latestPassage.start_ayah, latestPassage.end_surah, latestPassage.end_ayah)})
+              </span>
+            ) : (
+              <span className="font-medium text-stone-500 dark:text-stone-400">
+                بانتظار جلستك الأولى مع فضيلة الشيخ
+              </span>
+            )}
           </div>
 
           <div className="p-3 rounded-xl bg-white/80 dark:bg-[#0E201A] border border-emerald-100 dark:border-[#24483B]">
             <span className="text-stone-500 dark:text-stone-400 block font-semibold mb-0.5">
               توجيه الشيخ القادم:
             </span>
-            <span className="font-bold text-stone-800 dark:text-stone-200">
-              الاستعداد لتسميع باقي سورة النبأ في الحلقة القادمة.
-            </span>
+            {activeTask ? (
+              <span className="font-bold text-stone-800 dark:text-stone-200">
+                {activeTask.notes || activeTask.title || `الاستعداد لتسميع: ${formatQuranRange(activeTask.start_surah, activeTask.start_ayah, activeTask.end_surah, activeTask.end_ayah)}`}
+              </span>
+            ) : latestLesson?.overall_notes ? (
+              <span className="font-bold text-stone-800 dark:text-stone-200">
+                {latestLesson.overall_notes}
+              </span>
+            ) : (
+              <span className="font-medium text-stone-500 dark:text-stone-400">
+                لا توجد تكليفات جديدة مسندة حالياً
+              </span>
+            )}
           </div>
         </div>
       </div>

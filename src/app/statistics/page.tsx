@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { useQuranApp } from '@/context/QuranAppContext';
 import {
@@ -31,12 +31,85 @@ import {
 } from 'recharts';
 import { TOTAL_AYAH_COUNT, TOTAL_SURAHS, TOTAL_JUZ } from '@/data/quranData';
 
+const defaultWeekDays = [
+  { day: 'السبت', دقائق: 0 },
+  { day: 'الأحد', دقائق: 0 },
+  { day: 'الاثنين', دقائق: 0 },
+  { day: 'الثلاثاء', دقائق: 0 },
+  { day: 'الأربعاء', دقائق: 0 },
+  { day: 'الخميس', دقائق: 0 },
+  { day: 'الجمعة', دقائق: 0 },
+];
+
 export default function StatisticsPage() {
   const { stats, lessons, revisionSessions, readingSessions, assignments } = useQuranApp();
   const [timeFilter, setTimeFilter] = useState<'7' | '30' | '90' | 'all'>('30');
+  const [cutoffDate, setCutoffDate] = useState<Date | null>(null);
+  const [trendData, setTrendData] = useState<{ day: string; دقائق: number }[]>(defaultWeekDays);
+
+  // Defer date computation to useEffect for SSR/prerender hydration safety
+  useEffect(() => {
+    if (timeFilter === 'all') {
+      setCutoffDate(null);
+    } else {
+      const days = parseInt(timeFilter, 10);
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      setCutoffDate(d);
+    }
+  }, [timeFilter]);
+
+  useEffect(() => {
+    const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const days: { day: string; دقائق: number }[] = [];
+    const today = new Date();
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(today.getDate() - i);
+      const dateStr = d.toISOString().split('T')[0];
+      const dayName = dayNames[d.getDay()];
+
+      const lessonM = lessons
+        .filter((l) => l.lesson_date === dateStr)
+        .reduce((sum, l) => sum + (l.duration_minutes || 0), 0);
+      const revM = revisionSessions
+        .filter((r) => r.session_date === dateStr)
+        .reduce((sum, r) => sum + (r.duration_minutes || 0), 0);
+      const readM = readingSessions
+        .filter((s) => s.session_date === dateStr)
+        .reduce((sum, s) => sum + (s.duration_minutes || 0), 0);
+
+      days.push({
+        day: dayName,
+        دقائق: lessonM + revM + readM,
+      });
+    }
+    setTrendData(days);
+  }, [lessons, revisionSessions, readingSessions]);
+
+  const filteredLessons = useMemo(() => {
+    if (!cutoffDate) return lessons;
+    return lessons.filter((l) => new Date(l.lesson_date) >= cutoffDate);
+  }, [lessons, cutoffDate]);
+
+  const filteredRevisions = useMemo(() => {
+    if (!cutoffDate) return revisionSessions;
+    return revisionSessions.filter((r) => new Date(r.session_date) >= cutoffDate);
+  }, [revisionSessions, cutoffDate]);
+
+  const filteredReading = useMemo(() => {
+    if (!cutoffDate) return readingSessions;
+    return readingSessions.filter((s) => new Date(s.session_date) >= cutoffDate);
+  }, [readingSessions, cutoffDate]);
+
+  const filteredAssignments = useMemo(() => {
+    if (!cutoffDate) return assignments;
+    return assignments.filter((a) => new Date(a.assigned_at) >= cutoffDate);
+  }, [assignments, cutoffDate]);
 
   // Distribution chart data
-  const statusPieData = [
+  const statusPieData = useMemo(() => [
     { name: 'متقَن ومثبت', value: Math.max(1, stats.masteredAyahsCount), color: '#059669' },
     {
       name: 'تم تسميعه',
@@ -45,22 +118,30 @@ export default function StatisticsPage() {
     },
     { name: 'قيد الحفظ', value: Math.max(0, stats.learningAyahsCount), color: '#F59E0B' },
     { name: 'المتبقي', value: Math.max(0, stats.remainingAyahsCount), color: '#E2E8F0' }
-  ];
+  ], [stats]);
 
-  // Activity breakdown by session type
-  const activityBarData = [
-    { name: 'جلسات الشيخ', count: lessons.length, fill: '#145A45' },
-    { name: 'جلسات المراجعة', count: revisionSessions.length, fill: '#D97706' },
-    { name: 'أوراد التلاوة', count: readingSessions.length, fill: '#2563EB' },
-    { name: 'واجبات الحفظ', count: assignments.length, fill: '#0D9488' }
-  ];
+  // Activity breakdown by session type within selected timeframe
+  const activityBarData = useMemo(() => [
+    { name: 'جلسات الشيخ', count: filteredLessons.length, fill: '#145A45' },
+    { name: 'جلسات المراجعة', count: filteredRevisions.length, fill: '#D97706' },
+    { name: 'أوراد التلاوة', count: filteredReading.length, fill: '#2563EB' },
+    { name: 'واجبات الحفظ', count: filteredAssignments.length, fill: '#0D9488' }
+  ], [filteredLessons, filteredRevisions, filteredReading, filteredAssignments]);
 
-  // Weekly activity trend (last 7 days mockup/real days)
-  const daysOfWeek = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
-  const trendData = daysOfWeek.map((day, idx) => ({
-    day,
-    دقائق: Math.round(15 + ((idx * 7 + stats.activeDaysCount * 3) % 45))
-  }));
+  const totalPeriodMinutes = useMemo(() => {
+    const revisionMins = filteredRevisions.reduce((acc, r) => acc + (r.duration_minutes || 0), 0);
+    const readingMins = filteredReading.reduce((acc, s) => acc + (s.duration_minutes || 0), 0);
+    const lessonMins = filteredLessons.reduce((acc, l) => acc + (l.duration_minutes || 0), 0);
+    return revisionMins + readingMins + lessonMins;
+  }, [filteredRevisions, filteredReading, filteredLessons]);
+
+  const activePeriodDaysCount = useMemo(() => {
+    const dates = new Set<string>();
+    filteredLessons.forEach((l) => dates.add(l.lesson_date));
+    filteredRevisions.forEach((r) => dates.add(r.session_date));
+    filteredReading.forEach((s) => dates.add(s.session_date));
+    return dates.size;
+  }, [filteredLessons, filteredRevisions, filteredReading]);
 
   return (
     <AppShell>
@@ -123,17 +204,21 @@ export default function StatisticsPage() {
           </div>
 
           <div className="p-4 rounded-2xl bg-white dark:bg-[#11251E] border border-[#E6E4DC] dark:border-[#1F3B32]">
-            <span className="text-xs text-stone-500 block">الأيام النشطة</span>
+            <span className="text-xs text-stone-500 block">
+              {timeFilter === 'all' ? 'الأيام النشطة' : 'الأيام النشطة بالفترة'}
+            </span>
             <p className="text-2xl font-black text-teal-600 dark:text-teal-400 mt-1">
-              {stats.activeDaysCount}
+              {timeFilter === 'all' ? stats.activeDaysCount : activePeriodDaysCount}
             </p>
             <span className="text-[10px] text-stone-400">يوم مع القرآن</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white dark:bg-[#11251E] border border-[#E6E4DC] dark:border-[#1F3B32]">
-            <span className="text-xs text-stone-500 block">دقائق المراجعة والتلاوة</span>
+            <span className="text-xs text-stone-500 block">
+              {timeFilter === 'all' ? 'دقائق المراجعة والتلاوة' : 'دقائق الفترة المحددة'}
+            </span>
             <p className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">
-              {stats.totalRevisionMinutes + stats.totalReadingMinutes}
+              {timeFilter === 'all' ? (stats.totalRevisionMinutes + stats.totalReadingMinutes) : totalPeriodMinutes}
             </p>
             <span className="text-[10px] text-stone-400">دقيقة مباركة</span>
           </div>
@@ -148,7 +233,7 @@ export default function StatisticsPage() {
                 توزيع الأنشطة والجلسات
               </h2>
               <p className="text-[11px] text-stone-500">
-                عدد الجلسات المسجلة لكل نوع من الأنشطة القرآنية
+                عدد الجلسات المسجلة ({timeFilter === 'all' ? 'كل الوقت' : `خلال آخر ${timeFilter} يوماً`})
               </p>
             </div>
 

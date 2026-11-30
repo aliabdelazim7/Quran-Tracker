@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+.system_generated/
 
 # debug
 npm-debug.log*

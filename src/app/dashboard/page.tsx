@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useQuranApp } from '@/context/QuranAppContext';
 import { WelcomeBackCard } from '@/components/dashboard/WelcomeBackCard';
 import { TeacherStatusCard } from '@/components/dashboard/TeacherStatusCard';
+import { DailyQuranJourney } from '@/components/dashboard/DailyQuranJourney';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatQuranRange, getSurah, TOTAL_AYAH_COUNT, TOTAL_SURAHS, TOTAL_JUZ } from '@/data/quranData';
 import { getRandomQuote, MOTIVATIONAL_QUOTES, MotivationalQuote } from '@/data/motivationalData';
@@ -146,6 +147,9 @@ export default function DashboardPage() {
       <div className="space-y-8">
         {/* Welcome Back Card (if inactive for days) */}
         <WelcomeBackCard />
+
+        {/* Sequential Daily Quran Journey (Pillars 1, 2, 3) */}
+        <DailyQuranJourney />
 
         {/* Motivational Greeting Banner */}
         <div className="p-6 rounded-3xl bg-gradient-to-r from-emerald-900 to-[#145A45] text-white shadow-md relative overflow-hidden">

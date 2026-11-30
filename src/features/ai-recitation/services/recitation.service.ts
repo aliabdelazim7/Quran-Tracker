@@ -228,3 +228,95 @@ export async function deleteRecitationSession(sessionId: string): Promise<boolea
     return false;
   }
 }
+
+export interface StudentAIReadiness {
+  hasSession: boolean;
+  readinessScore: number;
+  totalWordsRecited: number;
+  totalConfirmedMistakes: number;
+  notableAyahs: number[];
+  lastSessionDate: string;
+  summaryLabel: string;
+}
+
+export async function getLatestStudentAIReadiness(
+  studentId: string,
+  surahNumber?: number
+): Promise<StudentAIReadiness> {
+  try {
+    const supabase = createClient();
+    let query = supabase
+      .from('ai_recitation_sessions')
+      .select(`
+        id,
+        surah_number,
+        total_words_recited,
+        total_confirmed_mistakes,
+        created_at,
+        findings:ai_recitation_findings(ayah_number, error_class)
+      `)
+      .eq('student_id', studentId)
+      .order('created_at', { ascending: false })
+      .limit(1);
+
+    if (surahNumber) {
+      query = query.eq('surah_number', surahNumber);
+    }
+
+    const { data, error } = await query;
+    if (error || !data || data.length === 0) {
+      return {
+        hasSession: false,
+        readinessScore: 0,
+        totalWordsRecited: 0,
+        totalConfirmedMistakes: 0,
+        notableAyahs: [],
+        lastSessionDate: '',
+        summaryLabel: 'لم يتدرب بعد مع التسميع الذكي',
+      };
+    }
+
+    const session = data[0];
+    const totalWords = session.total_words_recited || 0;
+    const mistakes = session.total_confirmed_mistakes || 0;
+    const score = totalWords > 0
+      ? Math.max(0, Math.min(100, Math.round(((totalWords - mistakes) / totalWords) * 100)))
+      : (mistakes === 0 ? 95 : Math.max(70, 100 - mistakes * 5));
+
+    const notableAyahs = Array.from(
+      new Set(
+        (session.findings || [])
+          .map((f: any) => f.ayah_number)
+          .filter((a: any) => typeof a === 'number')
+      )
+    ) as number[];
+
+    const summaryLabel = score >= 90
+      ? `جاهزية ممتازة (${score}%) — مستعد للحلقة`
+      : score >= 75
+      ? `جاهزية جيدة (${score}%) — يحتاج تثبيت الآيات (${notableAyahs.slice(0, 3).join(', ')})`
+      : `يحتاج لمزيد من المراجعة (${score}%)`;
+
+    return {
+      hasSession: true,
+      readinessScore: score,
+      totalWordsRecited: totalWords,
+      totalConfirmedMistakes: mistakes,
+      notableAyahs,
+      lastSessionDate: session.created_at,
+      summaryLabel,
+    };
+  } catch (err) {
+    console.warn('Failed to query student AI readiness:', err);
+    return {
+      hasSession: false,
+      readinessScore: 0,
+      totalWordsRecited: 0,
+      totalConfirmedMistakes: 0,
+      notableAyahs: [],
+      lastSessionDate: '',
+      summaryLabel: 'تعذر جلب تقرير الجاهزية',
+    };
+  }
+}
+

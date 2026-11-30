@@ -16,6 +16,12 @@ import {
   formatQuranRange
 } from '../src/data/quranData.ts';
 import { QURAN_RUBS } from '../src/data/quranRubData.ts';
+import {
+  QURAN_PAGES,
+  getPageForPosition,
+  getPageMeta,
+  calculateNextRangeByPace,
+} from '../src/data/quranPagesData.ts';
 
 test('1. Canonical Hafs 6,236 Ayahs Completeness and Structure', () => {
   assert.strictEqual(SURAHS.length, 114, 'Surahs must be exactly 114');
@@ -74,4 +80,55 @@ test('4. Global Ayah Key Generation & Unique Ayah Counting', () => {
     { startSurah: 1, startAyah: 3, endSurah: 1, endAyah: 7 }
   ]);
   assert.strictEqual(count, 7, 'Overlapping ranges in Al-Fatihah must count exactly 7 unique ayahs');
+});
+
+test('5. Canonical 604 Medina Quran Pages Alignment and Boundaries', () => {
+  assert.strictEqual(QURAN_PAGES.length, 604, 'Must have exactly 604 Medina Quran pages');
+
+  // Page 1 is Al-Fatihah 1-7
+  const p1 = getPageMeta(1);
+  assert.strictEqual(p1.startSurah, 1);
+  assert.strictEqual(p1.startAyah, 1);
+  assert.strictEqual(p1.endSurah, 1);
+  assert.strictEqual(p1.endAyah, 7);
+  assert.strictEqual(p1.ayahCount, 7);
+
+  // Page 2 is Al-Baqarah 1-5
+  const p2 = getPageMeta(2);
+  assert.strictEqual(p2.startSurah, 2);
+  assert.strictEqual(p2.startAyah, 1);
+  assert.strictEqual(p2.endSurah, 2);
+  assert.strictEqual(p2.endAyah, 5);
+
+  // Page 604 is Al-Ikhlas, Al-Falaq, An-Nas
+  const p604 = getPageMeta(604);
+  assert.strictEqual(p604.startSurah, 112);
+  assert.strictEqual(p604.endSurah, 114);
+  assert.strictEqual(p604.endAyah, 6);
+
+  // Verify getPageForPosition
+  assert.strictEqual(getPageForPosition(1, 1), 1);
+  assert.strictEqual(getPageForPosition(2, 1), 2);
+  assert.strictEqual(getPageForPosition(114, 6), 604);
+});
+
+test('6. Automatic Range Calculation by Student Pace', () => {
+  // If student recited Page 1 (Al-Fatihah 1-7) with 'one_page' pace, next must be Page 2 (Al-Baqarah 1-5)
+  const nextOnePage = calculateNextRangeByPace(
+    { startSurah: 1, startAyah: 1, endSurah: 1, endAyah: 7 },
+    'one_page'
+  );
+  assert.strictEqual(nextOnePage.startSurah, 2);
+  assert.strictEqual(nextOnePage.startAyah, 1);
+  assert.strictEqual(nextOnePage.endSurah, 2);
+  assert.strictEqual(nextOnePage.endAyah, 5);
+  assert.strictEqual(nextOnePage.pageNumber, 2);
+
+  // If student recited Page 2 with 'two_pages' pace, next must be Pages 3 and 4
+  const nextTwoPages = calculateNextRangeByPace(
+    { startSurah: 2, startAyah: 1, endSurah: 2, endAyah: 5 },
+    'two_pages'
+  );
+  assert.strictEqual(nextTwoPages.pageNumber, 3);
+  assert.strictEqual(nextTwoPages.startSurah, 2);
 });

@@ -19,6 +19,7 @@ import { QURAN_RUBS, QuranRubMeta } from '@/data/quranRubData';
 import { MemorizationStatus } from '@/types/database';
 import { BookOpen, X, Check, Search, Layers, Compass, Filter, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { MedinaMushafPage } from '@/components/quran/MedinaMushafPage';
 
 export default function QuranMapPage() {
   const {
@@ -29,7 +30,8 @@ export default function QuranMapPage() {
     stats
   } = useQuranApp();
 
-  const [activeTab, setActiveTab] = useState<'surahs' | 'juz' | 'rub'>('surahs');
+  const [activeTab, setActiveTab] = useState<'surahs' | 'juz' | 'rub' | 'pages'>('surahs');
+  const [selectedPage, setSelectedPage] = useState<number>(1);
   const [selectedSurah, setSelectedSurah] = useState<SurahMeta | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | MemorizationStatus>('all');
@@ -109,6 +111,16 @@ export default function QuranMapPage() {
               }`}
             >
               خريطة الأرباع (240)
+            </button>
+            <button
+              onClick={() => setActiveTab('pages')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                activeTab === 'pages'
+                  ? 'bg-[#145A45] text-white shadow-xs'
+                  : 'text-stone-600 dark:text-stone-300'
+              }`}
+            >
+              مصحف المدينة (604) 📖
             </button>
           </div>
         </div>
@@ -300,6 +312,17 @@ export default function QuranMapPage() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {/* View 4: Medina Quran 604 Pages View */}
+        {activeTab === 'pages' && (
+          <div className="max-w-3xl mx-auto py-2">
+            <MedinaMushafPage
+              pageNumber={selectedPage}
+              onPageChange={setSelectedPage}
+              showControls={true}
+            />
           </div>
         )}
 

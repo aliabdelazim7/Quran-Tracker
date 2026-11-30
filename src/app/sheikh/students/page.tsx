@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { SheikhAppShell } from '@/components/layout/SheikhAppShell';
 import { useAuth } from '@/context/AuthContext';
 import { getTeacherRelationships } from '@/services/relationship.service';
+import { getAuthorizedStudentDetails } from '@/services/sheikh.service';
 import { TeacherStudentRelationship } from '@/types/database';
 import {
   Users,
@@ -17,11 +18,13 @@ import {
   AlertCircle,
   Plus,
   ArrowUpRight,
+  Zap,
 } from 'lucide-react';
 
 export default function SheikhStudentsPage() {
   const { user } = useAuth();
   const [relationships, setRelationships] = useState<TeacherStudentRelationship[]>([]);
+  const [studentStats, setStudentStats] = useState<Record<string, { label: string; percentage: number; canView: boolean }>>({});
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'active' | 'needs_revision' | 'pending_assignment'>('all');
   const [loading, setLoading] = useState(true);
@@ -31,6 +34,28 @@ export default function SheikhStudentsPage() {
       if (user?.id) {
         const rels = await getTeacherRelationships(user.id);
         setRelationships(rels);
+
+        const statsMap: Record<string, { label: string; percentage: number; canView: boolean }> = {};
+        for (const r of rels) {
+          const canView = r.permissions?.can_view_memorization !== false;
+          if (!canView) {
+            statsMap[r.student_id] = { label: 'محجوب بواسطة خصوصية الطالب', percentage: 0, canView: false };
+          } else {
+            const details = await getAuthorizedStudentDetails(user.id, r.student_id);
+            if (details.data) {
+              const pct = details.data.stats.percentage || 0;
+              const count = details.data.stats.memorizedAyahs || 0;
+              statsMap[r.student_id] = {
+                label: count > 0 ? `${count} آية (${pct}%)` : 'لم يسجل حفظاً بعد',
+                percentage: pct,
+                canView: true,
+              };
+            } else {
+              statsMap[r.student_id] = { label: 'بانتظار جلسته الأولى', percentage: 0, canView: true };
+            }
+          }
+        }
+        setStudentStats(statsMap);
       }
       setLoading(false);
     }
@@ -60,13 +85,23 @@ export default function SheikhStudentsPage() {
             </p>
           </div>
 
-          <Link
-            href="/sheikh/invitations"
-            className="px-4 py-2.5 rounded-xl bg-[#145A45] hover:bg-[#1b6f57] text-white text-xs font-bold flex items-center gap-2 self-start sm:self-auto transition-all shadow-sm"
-          >
-            <Plus className="w-4 h-4" />
-            <span>دعوة طالب جديد للحلقة</span>
-          </Link>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Link
+              href="/sheikh/halaqa"
+              className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm"
+            >
+              <Zap className="w-4 h-4 text-[#E0C37B]" />
+              <span>فتح طابور الحلقة السريع ⚡</span>
+            </Link>
+
+            <Link
+              href="/sheikh/invitations"
+              className="px-4 py-2.5 rounded-xl bg-[#145A45] hover:bg-[#1b6f57] text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm"
+            >
+              <Plus className="w-4 h-4" />
+              <span>دعوة طالب جديد</span>
+            </Link>
+          </div>
         </div>
 
         {/* Search & Filters */}
@@ -145,22 +180,48 @@ export default function SheikhStudentsPage() {
                   </div>
 
                   {/* Summary progress bar */}
-                  <div className="space-y-1.5 p-3 rounded-2xl bg-[#F8F7F2] dark:bg-[#0E201A]">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-stone-600 dark:text-stone-300 font-semibold">
-                        المحفوظ التقريبي:
-                      </span>
-                      <span className="font-bold text-[#145A45] dark:text-[#E0C37B]">
-                        سورة النبأ (40 آية)
-                      </span>
-                    </div>
-                    <div className="w-full bg-stone-200 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
-                      <div
-                        className="bg-[#145A45] dark:bg-[#E0C37B] h-full rounded-full"
-                        style={{ width: '4%' }}
-                      />
-                    </div>
-                  </div>
+                  {(() => {
+                    const st = studentStats[rel.student_id];
+                    if (!st) {
+                      return (
+                        <div className="space-y-1.5 p-3 rounded-2xl bg-[#F8F7F2] dark:bg-[#0E201A]">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-stone-600 dark:text-stone-300 font-semibold">المحفوظ:</span>
+                            <span className="text-stone-400 text-[11px]">جارٍ التحميل...</span>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    if (!st.canView) {
+                      return (
+                        <div className="space-y-1.5 p-3 rounded-2xl bg-[#F8F7F2] dark:bg-[#0E201A]">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-stone-600 dark:text-stone-300 font-semibold">المحفوظ:</span>
+                            <span className="font-semibold text-stone-500 dark:text-stone-400 text-[11px]">{st.label}</span>
+                          </div>
+                          <div className="w-full bg-stone-200 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
+                            <div className="bg-stone-400/30 h-full rounded-full" style={{ width: '0%' }} />
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="space-y-1.5 p-3 rounded-2xl bg-[#F8F7F2] dark:bg-[#0E201A]">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-stone-600 dark:text-stone-300 font-semibold">المحفوظ الفعلي:</span>
+                          <span className="font-bold text-[#145A45] dark:text-[#E0C37B]">{st.label}</span>
+                        </div>
+                        <div className="w-full bg-stone-200 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
+                          <div
+                            className="bg-[#145A45] dark:bg-[#E0C37B] h-full rounded-full transition-all duration-300"
+                            style={{ width: `${Math.min(100, Math.max(0, st.percentage))}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Quick Action Buttons */}
                   <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#E2DFD6] dark:border-[#24483B]">
