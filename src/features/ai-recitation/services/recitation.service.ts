@@ -244,6 +244,19 @@ export async function getLatestStudentAIReadiness(
   surahNumber?: number
 ): Promise<StudentAIReadiness> {
   try {
+    // Avoid firing invalid UUID queries to Supabase for non-UUID demo/offline IDs
+    if (!studentId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId)) {
+      return {
+        hasSession: false,
+        readinessScore: 0,
+        totalWordsRecited: 0,
+        totalConfirmedMistakes: 0,
+        notableAyahs: [],
+        lastSessionDate: '',
+        summaryLabel: 'لم يتدرب بعد مع التسميع الذكي',
+      };
+    }
+
     const supabase = createClient();
     let query = supabase
       .from('ai_recitation_sessions')

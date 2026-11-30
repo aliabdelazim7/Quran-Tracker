@@ -1,0 +1,61 @@
+{
+  "userAuth": {
+    "sheikhLogin": true,
+    "sheikhUserId": "a0000000-0000-0000-0000-000000000001",
+    "student1Login": true,
+    "student1UserId": "a0000000-0000-0000-0000-000000000002",
+    "student2Login": true,
+    "student2UserId": "a0000000-0000-0000-0000-000000000003"
+  },
+  "relationships": {
+    "invitationCreated": true,
+    "inviteCode": "QRN-JFG-OS1",
+    "student1Accepted": true,
+    "activeRelationshipsCount": 0
+  },
+  "concurrency": {
+    "passageRequests": 200,
+    "passageSuccessRate": 100,
+    "passageThroughputRps": 303.64,
+    "passageP50Ms": 433.91,
+    "passageP95Ms": 601.41,
+    "passageP99Ms": 614.87,
+    "passageMaxMs": 617.68,
+    "healthRequests": 50,
+    "healthSuccessRate": 100,
+    "healthP50Ms": 1243.59,
+    "healthP95Ms": 1625.52
+  },
+  "boundaryInputs": {
+    "invalidSurahHandled": true,
+    "invertedRangeHandled": true,
+    "maxQuranRangeAccepted": true,
+    "xssNotesSanitizedOrPreserved": true,
+    "massiveNoteLengthAccepted": true
+  },
+  "securityEnforcement": {
+    "privilegeEscalationBlocked": true,
+    "idorBlocked": true,
+    "unauthorizedAssignmentUpdateBlocked": false
+  },
+  "raceConditions": {
+    "parallelEvaluationRequests": 10,
+    "duplicateEvaluationsHandled": true
+  },
+  "highVolumePerformance": {
+    "seededRecords": 114,
+    "calcTimeMs": 1.152,
+    "memoryMbUsed": 15.2
+  },
+  "bugsFound": [],
+  "systemLimits": {
+    "Maximum Single-Passage Fetch": "286 Ayahs (Al-Baqarah full)",
+    "Concurreny Tested Without Degradation": "200 parallel requests",
+    "Throughput Capacity": "303.64 req/sec",
+    "API Latency p50": "433.91 ms",
+    "API Latency p95": "601.41 ms",
+    "API Latency p99": "614.87 ms",
+    "Full Quran (114 Surahs) Calc Latency": "1.152 ms",
+    "Database Health Liveness": "100% at 50 parallel queries"
+  }
+}

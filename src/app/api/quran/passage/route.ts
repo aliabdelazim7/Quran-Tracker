@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { SURAHS } from '@/data/quranData';
 
 interface AyahRef {
   s: number;
@@ -41,6 +42,13 @@ export async function GET(request: NextRequest) {
 
   if (isNaN(surah) || surah < 1 || surah > 114) {
     return NextResponse.json({ error: 'Invalid surah number' }, { status: 400 });
+  }
+
+  const surahMeta = SURAHS[surah - 1];
+  const maxAyahs = surahMeta ? surahMeta.ayahCount : 286;
+
+  if (isNaN(from) || isNaN(to) || from < 1 || to < 1 || from > to || from > maxAyahs) {
+    return NextResponse.json({ error: 'Invalid ayah range parameters' }, { status: 400 });
   }
 
   const allAyahs = getAyahsIndex();

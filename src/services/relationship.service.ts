@@ -7,7 +7,11 @@ const RELATIONSHIPS_STORAGE_KEY = 'rehlaty_teacher_student_relationships';
 
 export async function getStudentRelationships(studentId: string): Promise<TeacherStudentRelationship[]> {
   try {
-    const isDemo = !isSupabaseConfigured() || studentId.startsWith('demo-') || studentId.startsWith('student-');
+    const isDemo =
+      !isSupabaseConfigured() ||
+      studentId.startsWith('demo-') ||
+      studentId.startsWith('student-') ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
     if (isDemo) {
       if (typeof window === 'undefined') return [];
       const stored = localStorage.getItem(RELATIONSHIPS_STORAGE_KEY);
@@ -30,7 +34,10 @@ export async function getStudentRelationships(studentId: string): Promise<Teache
 
 export async function getTeacherRelationships(teacherId: string): Promise<TeacherStudentRelationship[]> {
   try {
-    const isDemo = !isSupabaseConfigured() || teacherId.startsWith('demo-');
+    const isDemo =
+      !isSupabaseConfigured() ||
+      teacherId.startsWith('demo-') ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(teacherId);
     if (isDemo) {
       if (typeof window === 'undefined') return [];
       const stored = localStorage.getItem(RELATIONSHIPS_STORAGE_KEY);
