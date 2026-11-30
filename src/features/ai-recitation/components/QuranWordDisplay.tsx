@@ -17,6 +17,7 @@ import {
 interface Props {
   ayahs: AyahDisplayItem[];
   currentPosition: RecitationPosition | null;
+  activeTargetAyah?: number;
   findings: RecitationFinding[];
   surahName?: string;
   isFreeRecitation?: boolean;
@@ -32,6 +33,7 @@ interface Props {
 export const QuranWordDisplay: React.FC<Props> = ({
   ayahs,
   currentPosition,
+  activeTargetAyah: propActiveTargetAyah,
   findings,
   surahName,
   isFreeRecitation,
@@ -79,8 +81,11 @@ export const QuranWordDisplay: React.FC<Props> = ({
   const pageNumber = firstAyah ? getPageForPosition(firstAyah.surah, firstAyah.ayah) : 1;
   const juzNumber = firstAyah ? getJuzForPosition(firstAyah.surah, firstAyah.ayah) : 1;
 
-  // Active target ayah: starts at first ayah, moves forward consecutively
-  const activeTargetAyah = currentPosition?.ayah || firstAyah?.ayah || 1;
+  // Active target ayah: derived from parent state if provided, or currentPosition
+  const activeTargetAyah =
+    propActiveTargetAyah !== undefined
+      ? propActiveTargetAyah
+      : (currentPosition?.ayah || firstAyah?.ayah || 1);
 
   // Header display checks
   const showSurahHeader = firstAyah?.ayah === 1;

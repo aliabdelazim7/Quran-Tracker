@@ -56,6 +56,14 @@ export const RecitationSession: React.FC<Props> = ({
   );
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [revealedAyahs, setRevealedAyahs] = useState<Set<number>>(new Set());
+  const [currentAyahTarget, setCurrentAyahTarget] = useState<number>(passageConfig?.fromAyah || 1);
+
+  // Sync currentAyahTarget with natural consecutive position progression from audio tracking
+  useEffect(() => {
+    if (currentPosition?.ayah && currentPosition.ayah > currentAyahTarget) {
+      setCurrentAyahTarget(currentPosition.ayah);
+    }
+  }, [currentPosition?.ayah, currentAyahTarget]);
 
   // Refs for tracking finding counts to trigger audio feedback
   const prevFindingsCountRef = useRef(0);
@@ -90,11 +98,13 @@ export const RecitationSession: React.FC<Props> = ({
   };
 
   const handleSkipToNextAyah = () => {
-    const currentAyah = currentPosition?.ayah || passageConfig?.fromAyah || (ayahs[0] ? ayahs[0].ayah : 1);
-    const nextAyah = currentAyah + 1;
     const maxAyah = passageConfig?.toAyah || (ayahs[ayahs.length - 1] ? ayahs[ayahs.length - 1].ayah : 7);
-    if (nextAyah <= maxAyah && onAdvanceAyah) {
-      onAdvanceAyah(nextAyah);
+    const nextAyah = currentAyahTarget + 1;
+    if (nextAyah <= maxAyah) {
+      setCurrentAyahTarget(nextAyah);
+      if (onAdvanceAyah) {
+        onAdvanceAyah(nextAyah);
+      }
       if (soundEnabled) {
         playRecitationHintSound();
       }
@@ -179,6 +189,7 @@ export const RecitationSession: React.FC<Props> = ({
             <QuranWordDisplay
               ayahs={ayahs}
               currentPosition={currentPosition}
+              activeTargetAyah={currentAyahTarget}
               findings={[...confirmedFindings, ...suspectedFindings, ...resolvedFindings]}
               surahName={surahMeta?.nameArabic}
               isFreeRecitation={mode === 'free'}
