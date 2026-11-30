@@ -82,6 +82,7 @@ export const RecitationDashboard: React.FC<Props> = ({ initialAssignment }) => {
     startSession,
     stopSession,
     cancelSession,
+    advanceActiveAyah,
   } = useRecitationSession(engine);
 
   // Load history when tab changes to history
@@ -202,6 +203,7 @@ export const RecitationDashboard: React.FC<Props> = ({ initialAssignment }) => {
           audioLevel={audioLevel}
           onFinish={stopSession}
           onCancel={cancelSession}
+          onAdvanceAyah={advanceActiveAyah}
         />
       ) : status === 'completed' && summary ? (
         <RecitationSummary

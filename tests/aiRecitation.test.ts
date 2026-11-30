@@ -11,6 +11,7 @@ import {
   mapCheckerEvent,
   normalizePhonemes,
 } from '../src/features/ai-recitation/lib/event-mapper.ts';
+import { toArabicDigits } from '../src/features/ai-recitation/lib/quran-text-loader.ts';
 import type {
   RawPositionEvent,
   RawCheckerEvent,
@@ -134,6 +135,53 @@ describe('AI Recitation Module Tests', () => {
       assert.strictEqual(mapped.observed, 'الرحيم');
       assert.strictEqual(mapped.confidence, 0.92);
       assert.strictEqual(mapped.translatedLabel, 'كلمة مختلفة عن النص المتوقع');
+    });
+  });
+
+  describe('Sequential Progression Gate & Medina Mushaf Digits', () => {
+    test('toArabicDigits correctly converts Western integers to Arabic Eastern glyphs', () => {
+      assert.strictEqual(toArabicDigits(1), '١');
+      assert.strictEqual(toArabicDigits(7), '٧');
+      assert.strictEqual(toArabicDigits(286), '٢٨٦');
+      assert.strictEqual(toArabicDigits(604), '٦٠٤');
+    });
+
+    test('progression gate algorithm rejects skip jumps across multiple verses', () => {
+      // Simulation of progression gate
+      let activeAyah = 1;
+      const spokenWords = new Set<number>();
+
+      function handlePosition(pos: { ayah: number; word: number }): boolean {
+        // Gate check
+        if (pos.ayah > activeAyah + 1) {
+          return false; // Rejected skip jump!
+        }
+        if (pos.ayah === activeAyah + 1) {
+          if (spokenWords.size < 2 && pos.word > 1) {
+            return false; // Rejected premature jump!
+          }
+          activeAyah = pos.ayah;
+          spokenWords.clear();
+        }
+        spokenWords.add(pos.word);
+        return true;
+      }
+
+      // 1. Saying words in Ayah 1
+      assert.strictEqual(handlePosition({ ayah: 1, word: 1 }), true);
+      assert.strictEqual(handlePosition({ ayah: 1, word: 2 }), true);
+
+      // 2. Erroneous match to Ayah 3 (repeated word false positive) -> MUST BE REJECTED!
+      assert.strictEqual(handlePosition({ ayah: 3, word: 1 }), false);
+      assert.strictEqual(activeAyah, 1); // Stays at Ayah 1!
+
+      // 3. Advancing to Ayah 2 after Ayah 1 words spoken -> ACCEPTED!
+      assert.strictEqual(handlePosition({ ayah: 2, word: 1 }), true);
+      assert.strictEqual(activeAyah, 2);
+
+      // 4. Erroneous match jumping from Ayah 2 to Ayah 5 -> MUST BE REJECTED!
+      assert.strictEqual(handlePosition({ ayah: 5, word: 2 }), false);
+      assert.strictEqual(activeAyah, 2); // Stays at Ayah 2!
     });
   });
 });

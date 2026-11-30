@@ -1,6 +1,15 @@
-import { AyahDisplayItem } from '../types/recitation';
+import type { AyahDisplayItem } from '../types/recitation.ts';
 
 const cache = new Map<string, AyahDisplayItem[]>();
+
+export function toArabicDigits(num: number): string {
+  const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return num
+    .toString()
+    .split('')
+    .map((d) => arabicDigits[parseInt(d, 10)] || d)
+    .join('');
+}
 
 export async function loadPassageText(
   surah: number,

@@ -30,6 +30,7 @@ interface Props {
   audioLevel: number;
   onFinish: () => void;
   onCancel: () => void;
+  onAdvanceAyah?: (target?: number) => void;
 }
 
 export const RecitationSession: React.FC<Props> = ({
@@ -44,6 +45,7 @@ export const RecitationSession: React.FC<Props> = ({
   audioLevel,
   onFinish,
   onCancel,
+  onAdvanceAyah,
 }) => {
   const [ayahs, setAyahs] = useState<AyahDisplayItem[]>([]);
   const [isLoadingPassage, setIsLoadingPassage] = useState(false);
@@ -84,6 +86,18 @@ export const RecitationSession: React.FC<Props> = ({
     setRevealedAyahs((prev) => new Set(prev).add(ayahNum));
     if (soundEnabled) {
       playRecitationHintSound();
+    }
+  };
+
+  const handleSkipToNextAyah = () => {
+    const currentAyah = currentPosition?.ayah || passageConfig?.fromAyah || (ayahs[0] ? ayahs[0].ayah : 1);
+    const nextAyah = currentAyah + 1;
+    const maxAyah = passageConfig?.toAyah || (ayahs[ayahs.length - 1] ? ayahs[ayahs.length - 1].ayah : 7);
+    if (nextAyah <= maxAyah && onAdvanceAyah) {
+      onAdvanceAyah(nextAyah);
+      if (soundEnabled) {
+        playRecitationHintSound();
+      }
     }
   };
 
@@ -174,6 +188,7 @@ export const RecitationSession: React.FC<Props> = ({
               onToggleSound={() => setSoundEnabled((prev) => !prev)}
               revealedAyahs={revealedAyahs}
               onRevealAyah={handleRevealAyah}
+              onSkipToNextAyah={handleSkipToNextAyah}
             />
           )}
 

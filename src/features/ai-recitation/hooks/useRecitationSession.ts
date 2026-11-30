@@ -35,6 +35,10 @@ export function useRecitationSession(engine: TilawaEngineHandle | null) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [summary, setSummary] = useState<RecitationSessionSummary | null>(null);
 
+  // Progression tracking refs to prevent premature verse jumping (Skip-Jump Prevention)
+  const activeAyahRef = useRef<number>(1);
+  const wordsRecitedInActiveAyahRef = useRef<Set<number>>(new Set());
+
   // References
   const sessionRef = useRef<ActiveSessionHandle | null>(null);
   const micRef = useRef<ActiveMicrophoneHandle | null>(null);
@@ -81,6 +85,8 @@ export function useRecitationSession(engine: TilawaEngineHandle | null) {
         setErrorMessage(null);
         setMode(selectedMode);
         setPassageConfig(passage || null);
+        activeAyahRef.current = passage?.fromAyah || 1;
+        wordsRecitedInActiveAyahRef.current = new Set();
         setConfirmedFindings([]);
         setSuspectedFindings([]);
         setResolvedFindings([]);
@@ -116,13 +122,37 @@ export function useRecitationSession(engine: TilawaEngineHandle | null) {
           if (event.type === 'position') {
             const pos = mapPositionEvent(event as RawPositionEvent);
             if (pos) {
-              // In memorization mode, strictly reject positions outside the declared passage
+              // In memorization mode, strictly enforce bounds and consecutive progression
               if (selectedMode === 'memorization' && passage) {
                 if (pos.surah !== passage.surah) {
                   return;
                 }
                 if (pos.ayah < passage.fromAyah || pos.ayah > passage.toAyah) {
                   return;
+                }
+
+                const currentActiveAyah = activeAyahRef.current;
+
+                // RULE 1: STRICT FORWARD GATE - Never jump 2 or more ayahs ahead!
+                // Stops the bug where matching a word in Ayah 1 jumps forward to Ayah 3 or 4 and reveals all.
+                if (pos.ayah > currentActiveAyah + 1) {
+                  return;
+                }
+
+                // RULE 2: TRANSITION TO NEXT VERSE (pos.ayah === currentActiveAyah + 1)
+                // Only allow advancing if student recited at least 2 words of the current verse,
+                // or if currentActiveAyah is completed.
+                if (pos.ayah === currentActiveAyah + 1) {
+                  const wordsSpoken = wordsRecitedInActiveAyahRef.current.size;
+                  if (wordsSpoken < 2 && pos.word > 1) {
+                    return; // Suppress premature jump to next verse
+                  }
+                  activeAyahRef.current = pos.ayah;
+                  wordsRecitedInActiveAyahRef.current = new Set();
+                }
+
+                if (pos.ayah === activeAyahRef.current) {
+                  wordsRecitedInActiveAyahRef.current.add(pos.word);
                 }
               }
 
@@ -354,5 +384,13 @@ export function useRecitationSession(engine: TilawaEngineHandle | null) {
     startSession,
     stopSession,
     cancelSession,
+    advanceActiveAyah: (targetAyah?: number) => {
+      if (targetAyah !== undefined) {
+        activeAyahRef.current = targetAyah;
+      } else {
+        activeAyahRef.current += 1;
+      }
+      wordsRecitedInActiveAyahRef.current = new Set();
+    },
   };
 }
