@@ -69,6 +69,7 @@ export interface DeclaredPassageConfig {
   fromAyah: number;
   toAyah: number;
   assignmentId?: string;
+  isBlindMode?: boolean;
 }
 
 export interface AyahWordItem {

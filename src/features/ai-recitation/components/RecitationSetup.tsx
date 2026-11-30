@@ -2,18 +2,25 @@ import React, { useState } from 'react';
 import { SURAHS } from '@/data/quranData';
 import { RecitationMode, DeclaredPassageConfig } from '../types/recitation';
 import { validatePassage } from '../lib/recitation-validator';
-import { BookOpen, Sparkles, Mic, Play, Compass, CheckCircle } from 'lucide-react';
+import { BookOpen, Sparkles, Mic, Play, Compass, CheckCircle, EyeOff, Volume2 } from 'lucide-react';
 
 interface Props {
   onStart: (mode: RecitationMode, passage?: DeclaredPassageConfig) => void;
   isLoading?: boolean;
+  initialAssignment?: {
+    id?: string;
+    surah: number;
+    fromAyah: number;
+    toAyah: number;
+  };
 }
 
-export const RecitationSetup: React.FC<Props> = ({ onStart, isLoading }) => {
+export const RecitationSetup: React.FC<Props> = ({ onStart, isLoading, initialAssignment }) => {
   const [mode, setMode] = useState<RecitationMode>('memorization');
-  const [selectedSurah, setSelectedSurah] = useState<number>(1);
-  const [fromAyah, setFromAyah] = useState<number>(1);
-  const [toAyah, setToAyah] = useState<number>(7);
+  const [selectedSurah, setSelectedSurah] = useState<number>(initialAssignment?.surah || 1);
+  const [fromAyah, setFromAyah] = useState<number>(initialAssignment?.fromAyah || 1);
+  const [toAyah, setToAyah] = useState<number>(initialAssignment?.toAyah || 7);
+  const [isBlindMode, setIsBlindMode] = useState<boolean>(true);
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const currentSurahMeta = SURAHS.find((s) => s.number === selectedSurah) || SURAHS[0];
@@ -38,6 +45,7 @@ export const RecitationSetup: React.FC<Props> = ({ onStart, isLoading }) => {
         surah: selectedSurah,
         fromAyah,
         toAyah,
+        isBlindMode,
       });
     } else {
       onStart('free');
@@ -143,6 +151,33 @@ export const RecitationSetup: React.FC<Props> = ({ onStart, isLoading }) => {
 
           <div className="text-xs text-slate-400 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
             عدد الآيات المحددة للتسميع: <strong className="text-emerald-400 font-bold">{Math.max(0, toAyah - fromAyah + 1)}</strong> آية من سورة {currentSurahMeta.nameArabic}.
+          </div>
+
+          {/* Blind / Self-Test Recitation Mode Toggle */}
+          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+                <EyeOff className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-slate-100 text-xs sm:text-sm">وضع التسميع الغيبي (اختبار الحفظ الذاتي)</span>
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">موصى به للمراجعة</span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                  تُخفى الآيات القادمة بحيث لا تظهر الآية إلا عندما تتلوها بصوتك. مع إصدار تنبيه صوتي وبصري أحمر عند الخطأ، وزر لكشف الآية في حال نسيتها.
+                </p>
+              </div>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+              <input
+                type="checkbox"
+                checked={isBlindMode}
+                onChange={(e) => setIsBlindMode(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+            </label>
           </div>
 
           {validationError && (

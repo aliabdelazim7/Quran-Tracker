@@ -290,6 +290,7 @@ export const RecitationDashboard: React.FC<Props> = ({ initialAssignment }) => {
               <RecitationSetup
                 onStart={handleStartSetup}
                 isLoading={isEngineLoading}
+                initialAssignment={initialAssignment}
               />
             </div>
           )}

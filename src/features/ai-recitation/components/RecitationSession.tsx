@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   RecitationMode,
   DeclaredPassageConfig,
@@ -8,6 +8,11 @@ import {
   TrackerState,
 } from '../types/recitation';
 import { loadPassageText } from '../lib/quran-text-loader';
+import {
+  playRecitationErrorSound,
+  playRecitationSuccessChime,
+  playRecitationHintSound,
+} from '../lib/recitation-sound';
 import { SURAHS } from '@/data/quranData';
 import { QuranWordDisplay } from './QuranWordDisplay';
 import { RecitationProgress } from './RecitationProgress';
@@ -42,6 +47,45 @@ export const RecitationSession: React.FC<Props> = ({
 }) => {
   const [ayahs, setAyahs] = useState<AyahDisplayItem[]>([]);
   const [isLoadingPassage, setIsLoadingPassage] = useState(false);
+
+  // Blind recitation mode and sound settings
+  const [isBlindMode, setIsBlindMode] = useState<boolean>(
+    passageConfig?.isBlindMode !== undefined ? passageConfig.isBlindMode : true
+  );
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [revealedAyahs, setRevealedAyahs] = useState<Set<number>>(new Set());
+
+  // Refs for tracking finding counts to trigger audio feedback
+  const prevFindingsCountRef = useRef(0);
+  const prevResolvedCountRef = useRef(0);
+
+  // Play error sound when a new mistake is detected
+  useEffect(() => {
+    const currentMistakesCount = confirmedFindings.length + suspectedFindings.length;
+    if (currentMistakesCount > prevFindingsCountRef.current) {
+      if (soundEnabled) {
+        playRecitationErrorSound();
+      }
+    }
+    prevFindingsCountRef.current = currentMistakesCount;
+  }, [confirmedFindings.length, suspectedFindings.length, soundEnabled]);
+
+  // Play success chime when student self-corrects a mistake
+  useEffect(() => {
+    if (resolvedFindings.length > prevResolvedCountRef.current) {
+      if (soundEnabled) {
+        playRecitationSuccessChime();
+      }
+    }
+    prevResolvedCountRef.current = resolvedFindings.length;
+  }, [resolvedFindings.length, soundEnabled]);
+
+  const handleRevealAyah = (ayahNum: number) => {
+    setRevealedAyahs((prev) => new Set(prev).add(ayahNum));
+    if (soundEnabled) {
+      playRecitationHintSound();
+    }
+  };
 
   // 1. Memorization mode: Load fixed passage once on session start
   useEffect(() => {
@@ -124,6 +168,12 @@ export const RecitationSession: React.FC<Props> = ({
               findings={[...confirmedFindings, ...suspectedFindings, ...resolvedFindings]}
               surahName={surahMeta?.nameArabic}
               isFreeRecitation={mode === 'free'}
+              isBlindMode={isBlindMode}
+              onToggleBlindMode={() => setIsBlindMode((prev) => !prev)}
+              soundEnabled={soundEnabled}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+              revealedAyahs={revealedAyahs}
+              onRevealAyah={handleRevealAyah}
             />
           )}
 
