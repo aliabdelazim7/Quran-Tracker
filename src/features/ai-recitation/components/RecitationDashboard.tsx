@@ -248,10 +248,10 @@ export const RecitationDashboard: React.FC<Props> = ({ initialAssignment }) => {
           )}
 
           {/* Tabs */}
-          <div className="flex border-b border-slate-800">
+          <div className="flex items-center border-b border-slate-800 overflow-x-auto no-scrollbar max-w-full">
             <button
               onClick={() => setActiveTab('new_session')}
-              className={`flex items-center gap-2 px-5 py-3 border-b-2 font-bold text-xs transition ${
+              className={`flex items-center gap-2 px-3.5 sm:px-5 py-3 border-b-2 font-bold text-xs whitespace-nowrap shrink-0 transition ${
                 activeTab === 'new_session'
                   ? 'border-emerald-500 text-emerald-400'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -263,7 +263,7 @@ export const RecitationDashboard: React.FC<Props> = ({ initialAssignment }) => {
 
             <button
               onClick={() => setActiveTab('history')}
-              className={`flex items-center gap-2 px-5 py-3 border-b-2 font-bold text-xs transition ${
+              className={`flex items-center gap-2 px-3.5 sm:px-5 py-3 border-b-2 font-bold text-xs whitespace-nowrap shrink-0 transition ${
                 activeTab === 'history'
                   ? 'border-emerald-500 text-emerald-400'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -275,7 +275,7 @@ export const RecitationDashboard: React.FC<Props> = ({ initialAssignment }) => {
 
             <button
               onClick={() => setActiveTab('privacy')}
-              className={`flex items-center gap-2 px-5 py-3 border-b-2 font-bold text-xs transition ${
+              className={`flex items-center gap-2 px-3.5 sm:px-5 py-3 border-b-2 font-bold text-xs whitespace-nowrap shrink-0 transition ${
                 activeTab === 'privacy'
                   ? 'border-emerald-500 text-emerald-400'
                   : 'border-transparent text-slate-400 hover:text-slate-200'

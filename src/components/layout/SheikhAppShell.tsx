@@ -1,23 +1,21 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { SheikhSidebar, sheikhNavItems } from './SheikhSidebar';
+import { SheikhSidebar } from './SheikhSidebar';
 import { AppHeader } from './AppHeader';
+import { MobileBottomNav } from '@/components/navigation/MobileBottomNav';
 import { isAllowedRoute } from '@/lib/authorization/guards';
-import Link from 'next/link';
-import { Menu, X, Bell, Settings, LogOut, ShieldCheck } from 'lucide-react';
 
 interface SheikhAppShellProps {
   children: React.ReactNode;
 }
 
 export const SheikhAppShell: React.FC<SheikhAppShellProps> = ({ children }) => {
-  const { user, isLoading, signOut } = useAuth();
+  const { user, isLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoading) {
@@ -80,131 +78,15 @@ export const SheikhAppShell: React.FC<SheikhAppShellProps> = ({ children }) => {
       <SheikhSidebar />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:mr-64 pb-20 lg:pb-8">
+      <div className="flex-1 flex flex-col min-w-0 lg:mr-64 pb-24 lg:pb-8">
         <AppHeader />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>
 
       {/* Mobile Bottom Navigation for Sheikh */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#122820]/95 backdrop-blur-md border-t border-[#E2DFD6] dark:border-[#24483B] px-3 py-1.5 flex items-center justify-around h-16 safe-area-bottom">
-        {sheikhNavItems.slice(0, 4).map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMoreOpen(false)}
-              className={`flex flex-col items-center justify-center flex-1 h-full py-1 px-1 rounded-lg transition-colors ${
-                isActive
-                  ? 'text-[#145A45] dark:text-[#E0C37B] font-bold'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800'
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5">{item.label.split(' ')[0]}</span>
-            </Link>
-          );
-        })}
-
-        {/* More Button */}
-        <button
-          type="button"
-          onClick={() => setMoreOpen(!moreOpen)}
-          className={`flex flex-col items-center justify-center flex-1 h-full py-1 px-1 rounded-lg transition-colors ${
-            moreOpen
-              ? 'text-[#145A45] dark:text-[#E0C37B] font-bold'
-              : 'text-stone-500 dark:text-stone-400 hover:text-stone-800'
-          }`}
-        >
-          {moreOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          <span className="text-[10px] mt-0.5">المزيد</span>
-        </button>
-      </div>
-
-      {/* Mobile Drawer Menu for Sheikh */}
-      {moreOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex flex-col justify-end"
-          onClick={() => setMoreOpen(false)}
-        >
-          <div
-            className="w-full bg-white dark:bg-[#122820] rounded-t-3xl border-t border-[#E2DFD6] dark:border-[#24483B] p-6 max-h-[85vh] overflow-y-auto space-y-4 animate-in slide-in-from-bottom duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2DFD6] dark:border-[#24483B]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-[#E0C37B] flex items-center justify-center font-bold text-sm shadow-xs">
-                  {user?.display_name?.charAt(0) || 'ش'}
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
-                    {user?.display_name || 'فضيلة الشيخ'}
-                  </h3>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                    <ShieldCheck className="w-3 h-3" />
-                    <span>شيخ معتمد وموثق</span>
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMoreOpen(false)}
-                className="p-2 rounded-xl text-stone-400 hover:bg-stone-100 dark:hover:bg-[#152F26]"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Additional Links */}
-            <div className="space-y-1">
-              <Link
-                href="/sheikh/notifications"
-                onClick={() => setMoreOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-                  pathname === '/sheikh/notifications'
-                    ? 'bg-[#145A45] text-white'
-                    : 'text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-[#152F26]'
-                }`}
-              >
-                <Bell className="w-4 h-4" />
-                <span>الإشعارات والتنبيهات</span>
-              </Link>
-              <Link
-                href="/sheikh/settings"
-                onClick={() => setMoreOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-                  pathname === '/sheikh/settings'
-                    ? 'bg-[#145A45] text-white'
-                    : 'text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-[#152F26]'
-                }`}
-              >
-                <Settings className="w-4 h-4" />
-                <span>الملف الشخصي والتوثيق</span>
-              </Link>
-            </div>
-
-            {/* Logout */}
-            <div className="pt-3 border-t border-[#E2DFD6] dark:border-[#24483B]">
-              <button
-                type="button"
-                onClick={async () => {
-                  setMoreOpen(false);
-                  await signOut();
-                  router.push('/login');
-                }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>تسجيل الخروج من البوابة</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <MobileBottomNav role="sheikh" />
     </div>
   );
 };

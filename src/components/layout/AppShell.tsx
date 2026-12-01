@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Sidebar } from './Sidebar';
-import { MobileNav } from './MobileNav';
+import { MobileBottomNav } from '@/components/navigation/MobileBottomNav';
 import { AppHeader } from './AppHeader';
 import { isAllowedRoute } from '@/lib/authorization/guards';
 
@@ -61,15 +61,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       <Sidebar />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:mr-64 pb-20 lg:pb-8">
+      <div className="flex-1 flex flex-col min-w-0 lg:mr-64 pb-24 lg:pb-8">
         <AppHeader />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <MobileNav />
+      <MobileBottomNav />
     </div>
   );
 };

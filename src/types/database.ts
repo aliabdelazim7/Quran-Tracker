@@ -231,8 +231,28 @@ export interface UserSettings {
   reminder_enabled: boolean;
   reminder_time: string;
   encouragement_style: 'balanced' | 'religious' | 'friendly_egyptian' | 'minimal';
+  push_enabled?: boolean;
+  daily_reminder_time?: string;
+  revision_reminders_enabled?: boolean;
+  sheikh_reminders_enabled?: boolean;
+  quiet_hours_start?: string;
+  quiet_hours_end?: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface PushSubscriptionRecord {
+  id: string;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  device_name?: string | null;
+  platform?: string | null;
+  browser?: string | null;
+  created_at: string;
+  updated_at: string;
+  last_used_at: string;
 }
 
 export interface UserAchievement {

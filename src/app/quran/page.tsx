@@ -81,10 +81,10 @@ export default function QuranMapPage() {
           </div>
 
           {/* View Mode Tabs */}
-          <div className="flex bg-white dark:bg-[#11251E] p-1 rounded-2xl border border-[#E6E4DC] dark:border-[#1F3B32] shadow-2xs">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full bg-white dark:bg-[#11251E] p-1 rounded-2xl border border-[#E6E4DC] dark:border-[#1F3B32] shadow-2xs">
             <button
               onClick={() => setActiveTab('surahs')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                 activeTab === 'surahs'
                   ? 'bg-[#145A45] text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-300'
@@ -94,7 +94,7 @@ export default function QuranMapPage() {
             </button>
             <button
               onClick={() => setActiveTab('juz')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                 activeTab === 'juz'
                   ? 'bg-[#145A45] text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-300'
@@ -104,7 +104,7 @@ export default function QuranMapPage() {
             </button>
             <button
               onClick={() => setActiveTab('rub')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                 activeTab === 'rub'
                   ? 'bg-[#145A45] text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-300'
@@ -114,7 +114,7 @@ export default function QuranMapPage() {
             </button>
             <button
               onClick={() => setActiveTab('pages')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                 activeTab === 'pages'
                   ? 'bg-[#145A45] text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-300'

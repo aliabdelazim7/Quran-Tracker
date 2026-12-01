@@ -333,18 +333,73 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = async () => {
     setIsLoading(true);
+
+    // 1. Unregister active Web Push subscription on this device to prevent notification leakage
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.getRegistration();
+        if (registration) {
+          const subscription = await registration.pushManager?.getSubscription();
+          if (subscription) {
+            await fetch('/api/notifications/subscribe', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ endpoint: subscription.endpoint }),
+            }).catch(() => {});
+            await subscription.unsubscribe().catch(() => {});
+          }
+        }
+      } catch (err) {
+        console.warn('Push subscription cleanup notice:', err);
+      }
+    }
+
+    // 2. Supabase auth signout
     if (isSupabaseConfigured()) {
       try {
         const supabase = createClient();
         await supabase.auth.signOut();
       } catch (e) {
-        console.warn(e);
+        console.warn('Supabase signout warning:', e);
       }
     }
+
+    // 3. Purge cached user data from localStorage while preserving user theme
     if (typeof window !== 'undefined') {
-      localStorage.removeItem(DEMO_USER_KEY);
-      localStorage.removeItem(DEMO_PROFILE_KEY);
+      try {
+        const keysToRemove: string[] = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (
+            key &&
+            key !== 'theme' && // Preserve theme preference
+            (key.includes('rehlaty_') ||
+              key.startsWith('usr-') ||
+              (user && key.startsWith(user.id)))
+          ) {
+            keysToRemove.push(key);
+          }
+        }
+        keysToRemove.forEach((k) => localStorage.removeItem(k));
+        localStorage.removeItem(DEMO_USER_KEY);
+        localStorage.removeItem(DEMO_PROFILE_KEY);
+      } catch (e) {
+        console.warn('LocalStorage cleanup warning:', e);
+      }
+
+      // 4. Clear sensitive user IndexedDB databases if present
+      if (typeof indexedDB !== 'undefined') {
+        try {
+          const dbsToClean = ['rehlaty_offline_cache', 'tilawa_audio_cache'];
+          dbsToClean.forEach((dbName) => {
+            try {
+              indexedDB.deleteDatabase(dbName);
+            } catch {}
+          });
+        } catch {}
+      }
     }
+
     setUser(null);
     setProfile(null);
     setIsDemo(false);

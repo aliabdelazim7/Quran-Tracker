@@ -58,6 +58,7 @@ const BACKUP_TABLES = [
   'user_settings',
   'user_achievements',
   'user_notifications',
+  'push_subscriptions',
   'motivational_messages',
   'audit_logs',
   'ai_recitation_sessions',

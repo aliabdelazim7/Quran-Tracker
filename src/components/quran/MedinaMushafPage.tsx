@@ -117,12 +117,12 @@ export const MedinaMushafPage: React.FC<Props> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Authentic Medina Quran Page Sheet */}
-      <div className="relative bg-[#FCFBF7] dark:bg-[#0D1E17] text-stone-900 dark:text-stone-100 rounded-3xl border-4 border-[#C7A75B]/60 dark:border-[#C7A75B]/40 shadow-xl overflow-hidden select-none">
+      <div className="relative bg-[#FCFBF7] dark:bg-[#0D1E17] text-stone-900 dark:text-stone-100 rounded-3xl border-2 sm:border-4 border-[#C7A75B]/60 dark:border-[#C7A75B]/40 shadow-xl overflow-hidden select-none">
         {/* Decorative Inner Golden Border */}
-        <div className="absolute inset-1.5 border border-[#C7A75B]/40 dark:border-[#C7A75B]/30 rounded-2xl pointer-events-none" />
+        <div className="absolute inset-1 sm:inset-1.5 border border-[#C7A75B]/40 dark:border-[#C7A75B]/30 rounded-2xl pointer-events-none" />
 
         {/* Top Quranic Margin Header */}
-        <div className="relative z-10 px-8 pt-6 pb-3 border-b border-[#C7A75B]/30 flex items-center justify-between text-xs font-serif font-bold text-stone-700 dark:text-stone-300">
+        <div className="relative z-10 px-4 sm:px-8 pt-4 sm:pt-6 pb-2.5 sm:pb-3 border-b border-[#C7A75B]/30 flex items-center justify-between text-xs font-serif font-bold text-stone-700 dark:text-stone-300">
           <span className="flex items-center gap-1.5 text-stone-600 dark:text-stone-400">
             <span>سورة {surahMeta?.nameArabic || ''}</span>
             {meta.startSurah !== meta.endSurah && <span> - {endSurahMeta?.nameArabic || ''}</span>}
@@ -134,9 +134,9 @@ export const MedinaMushafPage: React.FC<Props> = ({
         </div>
 
         {/* Page Main Quranic Text Body */}
-        <div className="relative z-10 px-6 sm:px-12 py-8 min-h-[520px] text-justify leading-[2.6] sm:leading-[2.8] font-serif text-xl sm:text-2xl">
+        <div className="relative z-10 px-4 sm:px-10 py-6 sm:py-8 min-h-[460px] sm:min-h-[520px] text-justify leading-[2.4] sm:leading-[2.8] font-quran text-lg sm:text-2xl select-text">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-28 text-stone-400 text-xs gap-3">
+            <div className="flex flex-col items-center justify-center py-24 sm:py-28 text-stone-400 text-xs gap-3">
               <div className="w-8 h-8 border-2 border-[#145A45] border-t-transparent rounded-full animate-spin" />
               <span>جارٍ تحميل صفحة مصحف المدينة...</span>
             </div>
@@ -156,7 +156,7 @@ export const MedinaMushafPage: React.FC<Props> = ({
                   <div key={sNumber} className="space-y-4">
                     {/* Decorative Surah Header Frame if Surah starts on this page */}
                     {isStartOfSurah && (
-                      <div className="my-6 p-3 rounded-2xl bg-[#F4EEDC] dark:bg-[#142B22] border-2 border-[#C7A75B] text-center shadow-xs">
+                      <div className="my-4 sm:my-6 p-2.5 sm:p-3 rounded-2xl bg-[#F4EEDC] dark:bg-[#142B22] border-2 border-[#C7A75B] text-center shadow-xs select-none">
                         <div className="flex items-center justify-around text-xs font-bold text-[#145A45] dark:text-[#E0C37B]">
                           <span>{sMeta?.revelationType === 'مكية' ? 'مكية' : 'مدنية'}</span>
                           <span className="text-base sm:text-lg font-black text-stone-900 dark:text-stone-100">
@@ -192,7 +192,7 @@ export const MedinaMushafPage: React.FC<Props> = ({
                           >
                             <span>{v.text}</span>
                             {/* Traditional Ornate Verse Separator */}
-                            <span className="inline-flex items-center justify-center text-amber-700 dark:text-[#E0C37B] font-sans font-bold text-xs mx-1 text-nowrap">
+                            <span className="inline-flex items-center justify-center text-amber-700 dark:text-[#E0C37B] font-sans font-bold text-xs mx-1 text-nowrap select-none">
                               ﴿{toArabicDigits(v.ayah)}﴾
                             </span>
                           </span>
@@ -207,12 +207,12 @@ export const MedinaMushafPage: React.FC<Props> = ({
         </div>
 
         {/* Bottom Medina Quran Page Footer */}
-        <div className="relative z-10 px-8 py-3.5 border-t border-[#C7A75B]/30 flex items-center justify-between text-xs text-stone-500 font-sans">
-          <span className="text-[11px] text-stone-400">
+        <div className="relative z-10 px-4 sm:px-8 py-3 sm:py-3.5 border-t border-[#C7A75B]/30 flex items-center justify-between text-xs text-stone-500 font-sans">
+          <span className="text-[10px] sm:text-[11px] text-stone-400 truncate max-w-[190px] sm:max-w-none">
             مصحف المدينة المنورة — برواية حفص عن عاصم
           </span>
 
-          <span className="font-bold text-stone-800 dark:text-stone-200 bg-[#F4EEDC] dark:bg-[#142B22] px-3 py-1 rounded-full border border-[#C7A75B]/40 text-xs">
+          <span className="font-bold text-stone-800 dark:text-stone-200 bg-[#F4EEDC] dark:bg-[#142B22] px-2.5 sm:px-3 py-1 rounded-full border border-[#C7A75B]/40 text-xs shrink-0">
             صفحة {toArabicDigits(pageNumber)}
           </span>
         </div>
@@ -220,29 +220,32 @@ export const MedinaMushafPage: React.FC<Props> = ({
 
       {/* Navigation Controls Bar */}
       {showControls && onPageChange && (
-        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#122820] border border-[#E2DFD6] dark:border-[#24483B] text-xs">
+        <div className="flex items-center justify-between p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-[#122820] border border-[#E2DFD6] dark:border-[#24483B] text-xs gap-2">
           {/* Next Page in Quran Reading (Move Left in RTL) */}
           <button
             disabled={pageNumber <= 1}
             onClick={() => onPageChange(pageNumber - 1)}
-            className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-50 text-stone-700 dark:text-stone-300 disabled:opacity-30 font-bold flex items-center gap-1.5 transition-colors"
+            aria-label="الانتقال إلى الصفحة السابقة"
+            className="px-2.5 sm:px-4 py-2 min-h-[44px] rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-[#18362B] text-stone-700 dark:text-stone-300 disabled:opacity-30 font-bold flex items-center gap-1 sm:gap-1.5 transition-colors shrink-0"
           >
             <ChevronRight className="w-4 h-4" />
-            <span>الصفحة السابقة</span>
+            <span className="hidden sm:inline">الصفحة السابقة</span>
+            <span className="sm:hidden">السابقة</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <span className="text-stone-500 text-[11px]">انتقال سريع:</span>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="text-stone-500 text-[11px] hidden sm:inline">انتقال:</span>
             <input
               type="number"
               min={1}
               max={604}
               value={pageNumber}
+              aria-label="رقم صفحة المصحف"
               onChange={(e) => {
                 const val = parseInt(e.target.value, 10);
                 if (val >= 1 && val <= 604) onPageChange(val);
               }}
-              className="w-16 px-2 py-1 rounded-lg border border-stone-200 text-center font-bold text-xs bg-[#F8F7F2] dark:bg-[#0E201A]"
+              className="w-14 sm:w-16 px-1.5 py-1.5 min-h-[40px] rounded-lg border border-stone-200 dark:border-stone-700 text-center font-bold text-xs bg-[#F8F7F2] dark:bg-[#0E201A]"
             />
             <span className="text-stone-400 text-[11px]">/ 604</span>
           </div>
@@ -250,9 +253,11 @@ export const MedinaMushafPage: React.FC<Props> = ({
           <button
             disabled={pageNumber >= 604}
             onClick={() => onPageChange(pageNumber + 1)}
-            className="px-4 py-2 rounded-xl bg-[#145A45] hover:bg-[#1a6e54] text-white disabled:opacity-30 font-bold flex items-center gap-1.5 transition-colors shadow-xs"
+            aria-label="الانتقال إلى الصفحة التالية"
+            className="px-2.5 sm:px-4 py-2 min-h-[44px] rounded-xl bg-[#145A45] hover:bg-[#1a6e54] text-white disabled:opacity-30 font-bold flex items-center gap-1 sm:gap-1.5 transition-colors shadow-xs shrink-0"
           >
-            <span>الصفحة التالية</span>
+            <span className="hidden sm:inline">الصفحة التالية</span>
+            <span className="sm:hidden">التالية</span>
             <ChevronLeft className="w-4 h-4" />
           </button>
         </div>
